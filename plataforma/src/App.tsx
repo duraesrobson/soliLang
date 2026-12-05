@@ -5,6 +5,7 @@ import { OrgProvider, useOrg } from "./org";
 import { Layout } from "./components/Layout";
 import { Carregando } from "./components/Ui";
 import { Login } from "./pages/Login";
+import { RedefinirSenha } from "./pages/RedefinirSenha";
 import { NovaOrganizacao } from "./pages/NovaOrganizacao";
 import { Painel } from "./pages/Painel";
 import { Movimentar } from "./pages/Movimentar";
@@ -74,6 +75,7 @@ export function App() {
         <OrgProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/redefinir" element={<RedefinirSenha />} />
             <Route element={<Protegida />}>
               <Route path="/organizacoes/nova" element={<NovaOrganizacao />} />
               <Route element={<ComOrganizacao />}>

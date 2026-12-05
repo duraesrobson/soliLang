@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import { supabase } from "../supabase";
 import { Icone } from "../components/Icone";
 import { Carregando } from "../components/Ui";
 
@@ -15,7 +16,9 @@ export function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [recuperando, setRecuperando] = useState(false);
 
   if (carregando) {
     return (
@@ -52,6 +55,33 @@ export function Login() {
   function trocarModo(novo: Modo) {
     setModo(novo);
     setErro(null);
+    setAviso(null);
+  }
+
+  async function recuperarSenha() {
+    setErro(null);
+    setAviso(null);
+
+    if (!email.trim()) {
+      setErro("Informe o e-mail da conta para receber o link.");
+      return;
+    }
+
+    setRecuperando(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+      { redirectTo: `${window.location.origin}/redefinir` }
+    );
+    setRecuperando(false);
+
+    if (error) {
+      setErro(error.message);
+      return;
+    }
+
+    setAviso(
+      "Se este e-mail tiver uma conta, enviamos um link para redefinir a senha. Confira também a caixa de spam."
+    );
   }
 
   return (
@@ -169,6 +199,24 @@ export function Login() {
                 minLength={6}
               />
             </label>
+
+            {modo === "entrar" && (
+              <button
+                className="login-recuperar"
+                type="button"
+                onClick={() => void recuperarSenha()}
+                disabled={recuperando}
+              >
+                {recuperando ? "Enviando link…" : "Esqueci minha senha"}
+              </button>
+            )}
+
+            {aviso && (
+              <div className="alerta informacao" role="status">
+                <Icone nome="check" tamanho={17} />
+                <p>{aviso}</p>
+              </div>
+            )}
 
             {erro && (
               <div className="alerta erro" role="alert">

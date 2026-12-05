@@ -1,0 +1,37 @@
+[
+  {
+    "arquivo": "exemplo.soli",
+    "titulo": "Exemplo básico",
+    "descricao": "Doação, consulta, distribuição e relatório em um programa curto."
+  },
+  {
+    "arquivo": "campanha.soli",
+    "titulo": "Campanha de arrecadação",
+    "descricao": "Entradas de vários itens, consulta e distribuição para atendimento."
+  },
+  {
+    "arquivo": "dia_das_criancas.soli",
+    "titulo": "Dia das crianças",
+    "descricao": "Controle de camisas e mantimentos para uma ação comunitária."
+  },
+  {
+    "arquivo": "vazio.soli",
+    "titulo": "Programa vazio",
+    "descricao": "Apenas INICIO e FIM: um programa válido sem instruções."
+  },
+  {
+    "arquivo": "erro_lexico.soli",
+    "titulo": "Erro léxico",
+    "descricao": "Identificador em minúsculas: o lexer recusa e aponta a linha."
+  },
+  {
+    "arquivo": "erro_sintatico.soli",
+    "titulo": "Erro sintático",
+    "descricao": "Vírgula ausente na doação: o parser mostra o token encontrado."
+  },
+  {
+    "arquivo": "erro_semantico.soli",
+    "titulo": "Erro semântico",
+    "descricao": "Distribuição maior que o saldo: nada é alterado no estoque."
+  }
+]

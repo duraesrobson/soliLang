@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>soliLang Studio — execute soliLang no navegador</title>
+  <meta name="description" content="Editor soliLang no navegador com o processador Python real rodando em WebAssembly. Escreva, execute e acompanhe o estoque do projeto.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="pular" href="#codigo">Pular para o editor</a>
+
+  <header class="topo">
+    <a class="marca" href="./" aria-label="soliLang Studio, página inicial">
+      <img src="logo-solilang.png" alt="soliLang" class="logo-marca">
+      <span class="marca-studio">studio</span>
+    </a>
+
+    <div class="topo-direita">
+      <span class="status" id="status" role="status" aria-live="polite">
+        <span class="status-luz" aria-hidden="true"></span>
+        <span id="status-texto">iniciando processador</span>
+      </span>
+      <a class="topo-link" href="https://github.com/soliLang/solilang-oficial" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="topo-link" href="https://solilang.vercel.app/" target="_blank" rel="noopener">Site do projeto <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="barra-carga" id="barra-carga" role="progressbar" aria-label="Carregando o processador"><span></span></div>
+
+  <main class="conteudo">
+    <section class="abertura">
+      <p class="olho">Tema Integrador VIII · Projeto de Linguagens</p>
+      <h1>Escreva em soliLang.<br><em>Rode o processador de verdade.</em></h1>
+      <p class="abertura-texto">
+        Este editor executa o mesmo <strong>lexer, parser, análise semântica e interpretador</strong>
+        do projeto — compilados para WebAssembly e rodando dentro do seu navegador.
+        Não é uma simulação em JavaScript.
+      </p>
+      <ul class="fatos" aria-label="Características">
+        <li>Python 3 em WebAssembly</li>
+        <li>6 comandos</li>
+        <li>suíte automatizada</li>
+        <li>sem back-end</li>
+        <li>nada é gravado</li>
+      </ul>
+    </section>
+
+    <div class="bancada">
+      <section class="cartao cartao-editor" aria-labelledby="titulo-editor">
+        <div class="cartao-topo">
+          <h2 class="cartao-titulo" id="titulo-editor">
+            <span class="ponto" aria-hidden="true"></span>
+            <span id="arquivo-atual">exemplo.soli</span>
+          </h2>
+          <div class="editor-acoes">
+            <label class="rotulo-select" for="exemplos">Exemplos</label>
+            <select id="exemplos" aria-label="Carregar um programa de exemplo">
+              <option value="">Carregando…</option>
+            </select>
+            <button class="botao botao-fantasma" id="novo" type="button">Novo</button>
+          </div>
+        </div>
+
+        <div class="editor">
+          <div class="gutter" id="gutter" aria-hidden="true">1</div>
+          <textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"
+            aria-label="Código soliLang" placeholder="INICIO&#10;    DOACAO ARROZ, 10;&#10;    CONSULTA ARROZ;&#10;FIM"></textarea>
+        </div>
+
+        <div class="editor-rodape">
+          <p class="dica" id="dica"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para executar · <kbd>Tab</kbd> indenta</p>
+          <div class="acoes">
+            <button class="botao botao-fantasma" id="ver-tokens" type="button" disabled>Tokens</button>
+            <button class="botao botao-fantasma" id="ver-ast" type="button" disabled>AST</button>
+            <button class="botao botao-principal" id="executar" type="button" disabled>
+              <span class="botao-icone" aria-hidden="true">▸</span> Executar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="coluna">
+        <section class="cartao cartao-saida" aria-labelledby="titulo-saida">
+          <div class="cartao-topo">
+            <div class="abas" role="tablist" aria-label="Resultado">
+              <button class="aba ativa" id="aba-saida" role="tab" aria-selected="true" aria-controls="painel-saida" type="button">Saída</button>
+              <button class="aba" id="aba-tokens" role="tab" aria-selected="false" aria-controls="painel-tokens" type="button">Tokens</button>
+              <button class="aba" id="aba-ast" role="tab" aria-selected="false" aria-controls="painel-ast" type="button">AST</button>
+            </div>
+            <button class="link" id="limpar" type="button">limpar</button>
+          </div>
+
+          <div class="painel" id="painel-saida" role="tabpanel" aria-labelledby="aba-saida">
+            <pre class="terminal" id="saida" aria-live="polite" tabindex="0"><span class="terminal-vazio">O resultado da execução aparece aqui.</span></pre>
+          </div>
+          <div class="painel oculto" id="painel-tokens" role="tabpanel" aria-labelledby="aba-tokens">
+            <div class="tabela-rolagem" id="tokens"></div>
+          </div>
+          <div class="painel oculto" id="painel-ast" role="tabpanel" aria-labelledby="aba-ast">
+            <div class="tabela-rolagem" id="ast"></div>
+          </div>
+
+          <div class="saida-rodape">
+            <span id="tempo"></span>
+            <span id="contagem"></span>
+          </div>
+        </section>
+
+        <section class="cartao cartao-estoque" aria-labelledby="titulo-estoque">
+          <div class="cartao-topo">
+            <h2 class="cartao-titulo" id="titulo-estoque">Estoque da sessão</h2>
+            <div class="estoque-acoes">
+              <button class="botao botao-mini" id="exportar" type="button">Exportar JSON</button>
+              <button class="botao botao-mini" id="zerar" type="button">Zerar</button>
+            </div>
+          </div>
+          <div class="estoque" id="estoque">
+            <p class="vazio">Estoque vazio. Registre uma doação para começar.</p>
+          </div>
+          <p class="nota">O estoque vive apenas nesta aba. Nada é enviado nem gravado no seu computador.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="ajuda" aria-labelledby="titulo-ajuda">
+      <h2 id="titulo-ajuda">A linguagem em uma olhada</h2>
+      <div class="comandos">
+        <article><code>DOACAO ITEM, QTD;</code><p>registra a entrada de itens no estoque; cria o item se ainda não existir.</p></article>
+        <article><code>CONSULTA ITEM;</code><p>mostra o saldo disponível de um item que já está no estoque.</p></article>
+        <article><code>DISTRIBUIR ITEM, QTD;</code><p>registra a saída para atendimento; recusa quantidade maior que o saldo.</p></article>
+        <article><code>RELATORIO;</code><p>lista todo o estoque em ordem alfabética.</p></article>
+        <article><code>INICIO … FIM</code><p>delimitam o programa. Tudo é validado antes de qualquer alteração.</p></article>
+        <article><code>ITEM</code><p>identificador em maiúsculas, com números e sublinhado: <code>ARROZ</code>, <code>CAMISA_MASCULINA</code>.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>soliLang · Espaço Cultural Kunta Kinte · Universidade UNIG</p>
+    <p>
+      <a href="https://github.com/soliLang/solilang-oficial" target="_blank" rel="noopener">código-fonte</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://solilang.vercel.app/" target="_blank" rel="noopener">site do projeto</a>
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+plataforma/node_modules
+plataforma/dist
+plataforma/.vercel
+plataforma/.env.local
+.snapshots
+dist
+__pycache__

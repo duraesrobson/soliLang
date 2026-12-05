@@ -5,6 +5,9 @@ consultar estoque, distribuir itens e emitir relatórios.
 
 Projeto acadêmico do Tema Integrador VIII — Projeto de Linguagens.
 
+**Laboratório da linguagem:** https://solilang-studio.vercel.app/
+**Plataforma de estoque:** https://solilang-plataforma.vercel.app/
+
 ## Problema
 
 Instituições comunitárias e ONGs que recebem e redistribuem doações
@@ -174,6 +177,106 @@ No modo interativo, **`estoque/estoque_atual.json` é usado automaticamente**:
 o arquivo é lido ao iniciar a sessão e atualizado depois de cada comando
 válido. Use `:ajuda` para listar os comandos especiais e `:sair` para encerrar.
 
+## Interface web (soliLang Studio)
+
+Publicada em **https://solilang-studio.vercel.app/**.
+
+Além do CLI e do REPL, o projeto tem uma IDE no navegador: editor, terminal
+de saída, visualizador de tokens e de AST e painel do estoque da sessão.
+
+O ponto central: **a interface não reimplementa a linguagem**. O pacote
+`solilang/` e a fachada `web/api.py` são carregados dentro do
+[Pyodide](https://pyodide.org/) — Python 3 compilado para WebAssembly — e
+executam o mesmo pipeline do terminal. As mensagens de erro são as mesmas.
+
+- **Executar** roda o programa e mostra a saída idêntica à do CLI.
+- **Tokens** e **AST** reaproveitam os modos `--tokens` e `--ast`.
+- O estoque começa vazio e vive só na aba; nada é gravado no computador.
+- Programa inválido não altera o estoque: a mesma validação prévia do CLI.
+
+Rodar localmente, sem dependências além do Python:
+
+```bash
+bash tools/serve_web.sh        # http://localhost:8000
+```
+
+O script monta `dist/` com a interface, o pacote `solilang/` e os exemplos.
+A publicação é feita na Vercel a partir de `vercel.json`.
+
+## Plataforma web (soliLang Plataforma)
+
+Publicada em **https://solilang-plataforma.vercel.app/**.
+
+Enquanto o Studio é o laboratório da linguagem, a Plataforma é o sistema de
+estoque para várias organizações: cada conta cria as suas e administra os
+dados separadamente.
+
+- Login por e-mail e senha. Uma conta pode ter **várias organizações**.
+- Cada organização tem itens, movimentos, histórico e relatórios isolados.
+- Quem cria a organização é o responsável por ela.
+- Itens com código/SKU, categoria, unidade, localização, descrição, estoque
+  mínimo e valor unitário; busca, edição, ficha com histórico e exportação CSV.
+- Movimentações de doação, distribuição e **ajuste** (entrada/saída), com
+  doador/origem, beneficiário/destino, documento e valor.
+- **Inventário**: contagem por item, diferença contra o saldo do sistema e
+  geração atômica de ajustes.
+- Painel com valor do estoque, tendência de 30 dias, itens abaixo do mínimo e
+  sugestão de reposição para 7 dias.
+- Histórico com busca, filtros, paginação, detalhe da movimentação e CSV.
+- Relatórios por período, valor por item e categoria, impressão e CSV.
+- Exportação completa dos dados da organização em JSON.
+- Doações, distribuições e ajustes passam por funções transacionais no
+  Postgres, que travam o item da organização e recusam saldo negativo.
+
+### Como funciona
+
+```text
+React + Vite (Vercel)
+        │  Supabase JS (chave pública)
+        ▼
+Supabase: Auth + Postgres + RLS
+  perfis · organizacoes · itens · movimentos
+  registrar_movimento() atômica por organização
+```
+
+A chave usada no navegador é a pública (`publishable`/`anon`). A proteção está
+nas políticas de RLS e na função transacional; nenhuma chave secreta vai para
+o front-end.
+
+### Rodar localmente
+
+```bash
+cd plataforma
+cp .env.example .env.local   # preencha URL e chave pública
+npm install
+npm run dev                  # http://localhost:5173
+```
+
+### Banco de dados
+
+O schema está em `plataforma/supabase/migrations/`. Rode no **SQL Editor** do
+Supabase, nesta ordem:
+
+1. `001_schema.sql` — tabelas, perfis, organizações, RLS e a movimentação
+   transacional;
+2. `002_melhorias.sql` — metadados de itens, ajustes, valores, inventário e as
+   funções `registrar_movimento` e `registrar_inventario` atualizadas.
+
+Em um banco que já tem o `001` aplicado, rode apenas o `002`.
+
+### Publicação
+
+```bash
+cd plataforma
+vercel deploy --prod
+```
+
+As variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` precisam existir
+no projeto da Vercel (Production e Preview).
+
+> O plano gratuito do Supabase pausa projetos sem uso por alguns dias; basta
+> reativar no painel. Para uso contínuo da instituição, considere o plano pago.
+
 ## A linguagem
 
 | Comando | Forma | Efeito |
@@ -283,6 +386,15 @@ tests/test_semantic.py  regras de estoque e erros semânticos
 tests/test_interpreter.py  saída do interpretador
 tests/test_estoque.py   persistência em JSON
 tests/test_repl.py      modo interativo
+tests/test_web.py       fachada da interface web (soliLang Studio)
+web/api.py              fachada JSON usada no navegador e nos testes
+web/index.html          editor, terminal e painel de estoque
+web/app.js              carrega o Pyodide e conversa com a fachada
+tools/build_web.sh      monta dist/ para a Vercel
+vercel.json             build e publicação do Studio
+plataforma/             React + Vite + Supabase (login e estoque persistente)
+plataforma/supabase/migrations/001_schema.sql  tabelas, RLS e RPC
+plataforma/src/         telas de login, painel, movimentações e relatórios
 ```
 
 ## Testes
@@ -291,8 +403,8 @@ tests/test_repl.py      modo interativo
 python3 -m unittest discover -v
 ```
 
-São 41 testes: 7 de lexer, 9 de parser, 9 de semântica, 4 de integração,
-7 de persistência em arquivo e 5 do modo interativo.
+São 54 testes: 7 de lexer, 9 de parser, 9 de semântica, 4 de integração,
+7 de persistência em arquivo, 5 do modo interativo e 13 da interface web.
 
 ## Exemplos de erro
 
@@ -310,10 +422,14 @@ python3 main.py examples/erro_semantico.soli
 
 ## Limitações
 
-- Sem SGBD: a persistência é um arquivo JSON fixo (`estoque/estoque_atual.json`), não um
-  banco de dados relacional.
+- Sem SGBD no núcleo da linguagem: o CLI usa um arquivo JSON fixo
+  (`estoque/estoque_atual.json`). A plataforma web usa Postgres (Supabase)
+  para o estoque compartilhado entre usuários.
 - Sem funções, laços, variáveis ou comentários na linguagem.
-- Sem interface gráfica, autenticação ou controle de usuários.
+- O CLI e o Studio não têm autenticação; a Plataforma tem login e perfis.
+- A interface web (Studio) precisa de internet no primeiro carregamento para
+  baixar o runtime do Pyodide; depois o navegador mantém o runtime em cache.
+- A Plataforma depende da Supabase e de internet.
 - Sem geração de código: o back-end é um interpretador de árvore.
 - A linguagem é de domínio específico para gestão de doações; não é uma
   linguagem de Comunicação Alternativa e Aumentativa (CAA).

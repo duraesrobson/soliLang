@@ -11,7 +11,17 @@ venv/
 estoque/
 *.json.tmp
 
+# saida do build do site
+dist/
+
+# vinculo local com a Vercel
+.vercel/
+
 # chores do sistema
 .DS_Store
 .vscode/
 .idea/
+.vercel
+
+# snapshots locais de seguranca
+.snapshots/

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import Papa from "papaparse";
 import { useOrg } from "../org";
 import { supabase } from "../supabase";
 import type { Item, Movimento } from "../types";
@@ -35,6 +36,17 @@ interface FormItem {
   descricao: string;
 }
 
+interface LinhaImport {
+  nome: string;
+  codigo: string | null;
+  categoria: string | null;
+  unidade: string;
+  minimo: number;
+  valor_unitario: number;
+  localizacao: string | null;
+  descricao: string | null;
+}
+
 const FORM_VAZIO: FormItem = {
   nome: "",
   codigo: "",
@@ -62,6 +74,11 @@ export function Itens() {
   const [detalhe, setDetalhe] = useState<Item | null>(null);
   const [movimentosDetalhe, setMovimentosDetalhe] = useState<Movimento[]>([]);
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
+  const [importarAberto, setImportarAberto] = useState(false);
+  const [importando, setImportando] = useState(false);
+  const [linhasImport, setLinhasImport] = useState<LinhaImport[]>([]);
+  const [errosImport, setErrosImport] = useState<string[]>([]);
+  const [ignoradosImport, setIgnoradosImport] = useState<string[]>([]);
 
   const carregar = useCallback(async () => {
     if (!orgId) {
@@ -133,6 +150,152 @@ export function Itens() {
         .some((valor) => String(valor).toLowerCase().includes(termo))
     );
   }, [busca, itens]);
+
+  function abrirImportacao() {
+    setLinhasImport([]);
+    setErrosImport([]);
+    setIgnoradosImport([]);
+    setImportarAberto(true);
+  }
+
+  function fecharImportacao() {
+    if (importando) return;
+    setImportarAberto(false);
+    setLinhasImport([]);
+    setErrosImport([]);
+    setIgnoradosImport([]);
+  }
+
+  async function lerCsv(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivo = evento.target.files?.[0];
+    if (!arquivo) return;
+
+    const texto = await arquivo.text();
+    const resultado = Papa.parse<Record<string, string>>(texto, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: (cabecalho) =>
+        cabecalho
+          .replace(/^\ufeff/, "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, "_"),
+    });
+
+    const erros: string[] = [];
+    const ignorados: string[] = [];
+    const linhas: LinhaImport[] = [];
+    const nomesArquivo = new Set<string>();
+    const codigosArquivo = new Set<string>();
+    const nomesExistentes = new Set(itens.map((item) => item.nome));
+    const codigosExistentes = new Set(
+      itens.map((item) => item.codigo?.toUpperCase()).filter(Boolean)
+    );
+
+    for (const [indice, bruto] of resultado.data.entries()) {
+      const numero = indice + 2;
+      const valor = (...chaves: string[]) =>
+        chaves.map((chave) => bruto[chave]).find((item) => item !== undefined && item !== "") ?? "";
+
+      const nome = valor("nome", "item").trim().toUpperCase();
+      if (!nome) {
+        erros.push(`Linha ${numero}: nome vazio.`);
+        continue;
+      }
+      if (!PADRAO_ITEM.test(nome)) {
+        erros.push(`Linha ${numero}: nome "${nome}" inválido.`);
+        continue;
+      }
+      if (nomesExistentes.has(nome)) {
+        ignorados.push(`${nome} (já cadastrado)`);
+        continue;
+      }
+      if (nomesArquivo.has(nome)) {
+        erros.push(`Linha ${numero}: "${nome}" repetido no arquivo.`);
+        continue;
+      }
+
+      const codigo = valor("codigo", "sku").trim().toUpperCase() || null;
+      if (codigo && codigosExistentes.has(codigo)) {
+        erros.push(`Linha ${numero}: código "${codigo}" já existe.`);
+        continue;
+      }
+      if (codigo && codigosArquivo.has(codigo)) {
+        erros.push(`Linha ${numero}: código "${codigo}" repetido no arquivo.`);
+        continue;
+      }
+
+      const minimo = Number(valor("minimo", "min").replace(",", "."));
+      if (!Number.isInteger(minimo) || minimo < 0) {
+        erros.push(`Linha ${numero}: mínimo inválido.`);
+        continue;
+      }
+
+      const valorUnitario = Number(
+        valor("valor_unitario", "valor").replace(",", ".")
+      );
+      if (!Number.isFinite(valorUnitario) || valorUnitario < 0) {
+        erros.push(`Linha ${numero}: valor unitário inválido.`);
+        continue;
+      }
+
+      const unidade = valor("unidade").trim().toUpperCase().slice(0, 6) || "UN";
+      linhas.push({
+        nome,
+        codigo,
+        categoria: valor("categoria").trim() || null,
+        unidade,
+        minimo,
+        valor_unitario: valorUnitario,
+        localizacao: valor("localizacao", "local").trim() || null,
+        descricao: valor("descricao").trim() || null,
+      });
+      nomesArquivo.add(nome);
+      if (codigo) codigosArquivo.add(codigo);
+    }
+
+    setLinhasImport(linhas);
+    setErrosImport(erros);
+    setIgnoradosImport(ignorados);
+  }
+
+  async function importarCsv() {
+    if (!orgId || linhasImport.length === 0) return;
+    setImportando(true);
+
+    const { error } = await supabase.from("itens").insert(
+      linhasImport.map((linha) => ({
+        organizacao_id: orgId,
+        ...linha,
+      }))
+    );
+
+    setImportando(false);
+    if (error) {
+      setErrosImport([error.message]);
+      return;
+    }
+
+    setAviso(
+      `${plural(linhasImport.length, "item importado", "itens importados")}${
+        ignoradosImport.length
+          ? `; ${plural(ignoradosImport.length, "ignorado", "ignorados")}`
+          : ""
+      }.`
+    );
+    fecharImportacao();
+    await carregar();
+  }
+
+  function baixarModelo() {
+    baixarCsv(
+      "modelo-itens-solilang.csv",
+      ["nome", "codigo", "categoria", "unidade", "minimo", "valor_unitario", "localizacao", "descricao"],
+      [["ARROZ", "ARR-001", "Alimentos", "KG", "10", "4.50", "A1", "Arroz tipo 1"]]
+    );
+  }
 
   function abrirNovo() {
     setEditando(null);
@@ -301,6 +464,9 @@ export function Itens() {
       <Cabecalho titulo="Itens">
         <button className="botao botao-fantasma" type="button" onClick={exportar} disabled={!itens.length}>
           Exportar CSV
+        </button>
+        <button className="botao botao-fantasma" type="button" onClick={abrirImportacao}>
+          Importar CSV
         </button>
         <button className="botao botao-principal" type="button" onClick={abrirNovo}>
           Novo item
@@ -537,6 +703,111 @@ export function Itens() {
             </button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        titulo="Importar itens por CSV"
+        aberto={importarAberto}
+        aoFechar={fecharImportacao}
+        largura="760px"
+      >
+        <div className="importacao">
+          <p className="importacao-ajuda">
+            Colunas aceitas: <code>nome</code>, <code>codigo</code>,{" "}
+            <code>categoria</code>, <code>unidade</code>, <code>minimo</code>,{" "}
+            <code>valor_unitario</code>, <code>localizacao</code>,{" "}
+            <code>descricao</code>. O saldo começa em zero.
+          </p>
+
+          <div className="importacao-acoes">
+            <label className="botao botao-fantasma botao-arquivo">
+              Escolher CSV
+              <input type="file" accept=".csv,text/csv" onChange={(e) => void lerCsv(e)} />
+            </label>
+            <button className="botao botao-fantasma" type="button" onClick={baixarModelo}>
+              Baixar modelo
+            </button>
+          </div>
+
+          {errosImport.length > 0 && (
+            <div className="alerta erro" role="alert">
+              <Icone nome="alerta" tamanho={17} />
+              <div>
+                <strong>
+                  {plural(errosImport.length, "linha com problema", "linhas com problema")}
+                </strong>
+                <ul className="importacao-erros">
+                  {errosImport.slice(0, 8).map((erro) => (
+                    <li key={erro}>{erro}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {ignoradosImport.length > 0 && (
+            <p className="importacao-ignorados">
+              Ignorados por já existirem: {ignoradosImport.join(", ")}.
+            </p>
+          )}
+
+          {linhasImport.length > 0 && (
+            <>
+              <p className="importacao-contagem">
+                {plural(linhasImport.length, "item pronto", "itens prontos")} para importar
+              </p>
+              <div className="tabela-rolagem">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Código</th>
+                      <th>Categoria</th>
+                      <th>Un.</th>
+                      <th className="numero">Mínimo</th>
+                      <th className="numero">Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {linhasImport.slice(0, 20).map((linha) => (
+                      <tr key={linha.nome}>
+                        <td className="item-nome">{linha.nome}</td>
+                        <td>{linha.codigo || "—"}</td>
+                        <td>{linha.categoria || "—"}</td>
+                        <td>{linha.unidade}</td>
+                        <td className="numero">{linha.minimo}</td>
+                        <td className="numero">{formatarMoeda(linha.valor_unitario)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {linhasImport.length > 20 && (
+                <p className="texto-fraco pequeno">
+                  Exibindo os primeiros 20 de {linhasImport.length} itens.
+                </p>
+              )}
+            </>
+          )}
+
+          <div className="modal-acoes">
+            <button className="botao botao-fantasma" type="button" onClick={fecharImportacao}>
+              Cancelar
+            </button>
+            <button
+              className="botao botao-principal"
+              type="button"
+              onClick={() => void importarCsv()}
+              disabled={importando || linhasImport.length === 0}
+            >
+              {importando
+                ? "Importando…"
+                : `Importar ${linhasImport.length || ""} ${
+                    linhasImport.length === 1 ? "item" : "itens"
+                  }`}
+            </button>
+          </div>
+        </div>
       </Modal>
 
       <Modal

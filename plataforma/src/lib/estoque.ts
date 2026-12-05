@@ -77,6 +77,37 @@ export function agregarPorDia(
   return [...mapa.values()];
 }
 
+export function coberturaEmDias(saldo: number, mediaDiaria: number): number | null {
+  if (!Number.isFinite(mediaDiaria) || mediaDiaria <= 0) return null;
+  return Math.floor(Math.max(saldo, 0) / mediaDiaria);
+}
+
+export function ultimaSaida(movimentos: Movimento[], itemNome: string) {
+  const datas = movimentos
+    .filter(
+      (movimento) =>
+        movimento.item_nome === itemNome &&
+        (movimento.tipo === "distribuicao" || movimento.tipo === "ajuste_saida")
+    )
+    .map((movimento) => movimento.criado_em);
+
+  if (datas.length === 0) return null;
+  return datas.reduce((maior, atual) => (atual > maior ? atual : maior));
+}
+
+export function itensSemSaida(itens: Item[], movimentos: Movimento[]) {
+  const comSaida = new Set(
+    movimentos
+      .filter(
+        (movimento) =>
+          movimento.tipo === "distribuicao" || movimento.tipo === "ajuste_saida"
+      )
+      .map((movimento) => movimento.item_nome)
+  );
+
+  return itens.filter((item) => !comSaida.has(item.nome));
+}
+
 export function diferencaInventario(saldo: number, contado: number) {
   return contado - saldo;
 }

@@ -8,6 +8,7 @@ import { Cabecalho } from "../components/Cabecalho";
 import { Icone } from "../components/Icone";
 import { Carregando, EstadoItem, MarcadorMovimento, Vazio } from "../components/Ui";
 import {
+  formatarData,
   formatarDataHora,
   formatarMoeda,
   formatarNumero,
@@ -17,9 +18,12 @@ import {
 } from "../lib/format";
 import {
   agregarPorDia,
+  coberturaEmDias,
   itensAbaixoDoMinimo,
+  itensSemSaida,
   mediaSaidaDiaria,
   sugestaoReposicao,
+  ultimaSaida,
   valorEmEstoque,
 } from "../lib/estoque";
 
@@ -98,6 +102,25 @@ export function Painel() {
   );
   const totalEntradas = dias.reduce((total, dia) => total + dia.entradas, 0);
   const totalSaidas = dias.reduce((total, dia) => total + dia.saidas, 0);
+
+  const cobertura = [...itens]
+    .map((item) => {
+      const media = mediaSaidaDiaria(movimentos30, item.nome);
+      return {
+        item,
+        media,
+        dias: coberturaEmDias(item.saldo, media),
+        ultima: ultimaSaida(movimentos30, item.nome),
+      };
+    })
+    .sort((a, b) => {
+      if (a.dias === null && b.dias === null) return a.item.nome.localeCompare(b.item.nome);
+      if (a.dias === null) return 1;
+      if (b.dias === null) return -1;
+      return a.dias - b.dias;
+    });
+
+  const semSaida = itensSemSaida(itens, movimentos30);
 
   const reposicoes = abaixoDoMinimo
     .map((item) => {
@@ -259,6 +282,64 @@ export function Painel() {
           )}
         </section>
       </div>
+
+      <section className="cartao cobertura-card">
+        <div className="cartao-topo">
+          <h2>Cobertura do estoque</h2>
+          <span className="texto-fraco pequeno">
+            {semSaida.length > 0
+              ? `${plural(semSaida.length, "item", "itens")} sem saída em 30 dias`
+              : "média dos últimos 30 dias"}
+          </span>
+        </div>
+
+        {itens.length === 0 ? (
+          <p className="texto-cartao">Cadastre itens para calcular a cobertura.</p>
+        ) : (
+          <div className="tabela-rolagem">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th className="numero">Saldo</th>
+                  <th className="numero coluna-saida-media">Saída média</th>
+                  <th className="numero">Cobertura</th>
+                  <th className="coluna-ultima-saida">Última saída</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cobertura.map(({ item, media, dias, ultima }) => (
+                  <tr key={item.id}>
+                    <td className="item-nome">{item.nome}</td>
+                    <td className="numero">
+                      {formatarNumero(item.saldo)} {item.unidade}
+                    </td>
+                    <td className="numero coluna-saida-media">
+                      {media > 0 ? `${media.toFixed(1)}/dia` : "—"}
+                    </td>
+                    <td className="numero">
+                      {dias === null ? (
+                        item.saldo === 0 ? (
+                          <span className="texto-fraco">—</span>
+                        ) : (
+                          <span className="estado baixo">Sem saída</span>
+                        )
+                      ) : (
+                        <span className={dias <= 7 ? "cobertura-curta" : ""}>
+                          {dias} dia{dias === 1 ? "" : "s"}
+                        </span>
+                      )}
+                    </td>
+                    <td className="coluna-ultima-saida">
+                      {ultima ? formatarData(ultima) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <div className="grade-painel">
         <section className="cartao">

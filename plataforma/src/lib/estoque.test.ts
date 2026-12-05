@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   agregarPorDia,
+  coberturaEmDias,
   diferencaInventario,
+  itensSemSaida,
+  ultimaSaida,
   mediaSaidaDiaria,
   resumoInventario,
   sugestaoReposicao,
@@ -89,6 +92,26 @@ describe("estoque", () => {
     expect(dias).toHaveLength(30);
     expect(dias.at(-1)).toMatchObject({ entradas: 10, saidas: 4 });
     expect(dias.at(-2)).toMatchObject({ entradas: 2, saidas: 1 });
+  });
+
+  it("calcula a cobertura em dias", () => {
+    expect(coberturaEmDias(10, 2)).toBe(5);
+    expect(coberturaEmDias(10, 0)).toBeNull();
+    expect(coberturaEmDias(0, 2)).toBe(0);
+  });
+
+  it("encontra a última saída e os itens sem saída", () => {
+    const itens = [item({ id: 1, nome: "ARROZ" }), item({ id: 2, nome: "FEIJAO" })];
+    const movimentos = [
+      movimento({ item_nome: "ARROZ", tipo: "distribuicao", criado_em: "2026-12-01T10:00:00.000Z" }),
+      movimento({ id: 2, item_nome: "ARROZ", tipo: "ajuste_saida", criado_em: "2026-12-03T10:00:00.000Z" }),
+    ];
+
+    expect(ultimaSaida(movimentos, "ARROZ")).toBe("2026-12-03T10:00:00.000Z");
+    expect(ultimaSaida(movimentos, "FEIJAO")).toBeNull();
+    expect(itensSemSaida(itens, movimentos).map((registro) => registro.nome)).toEqual([
+      "FEIJAO",
+    ]);
   });
 
   it("resume a contagem do inventário", () => {

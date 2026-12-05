@@ -215,16 +215,19 @@ dados separadamente.
 - Cada organização tem itens, movimentos, histórico e relatórios isolados.
 - Quem cria a organização é o responsável por ela.
 - Itens com código/SKU, categoria, unidade, localização, descrição, estoque
-  mínimo e valor unitário; busca, edição, ficha com histórico e exportação CSV.
+  mínimo e valor unitário; busca, edição, ficha com histórico, exportação e
+  **importação CSV** para cadastro em lote.
 - Movimentações de doação, distribuição e **ajuste** (entrada/saída), com
   doador/origem, beneficiário/destino, documento e valor.
 - **Inventário**: contagem por item, diferença contra o saldo do sistema e
   geração atômica de ajustes.
-- Painel com valor do estoque, tendência de 30 dias, itens abaixo do mínimo e
-  sugestão de reposição para 7 dias.
+- Painel com valor do estoque, tendência de 30 dias, itens abaixo do mínimo,
+  sugestão de reposição para 7 dias, **cobertura em dias** e itens sem saída
+  nos últimos 30 dias.
 - Histórico com busca, filtros, paginação, detalhe da movimentação e CSV.
 - Relatórios por período, valor por item e categoria, impressão e CSV.
 - Exportação completa dos dados da organização em JSON.
+- Recuperação de senha pelo e-mail do Supabase Auth (rota `/redefinir`).
 - Doações, distribuições e ajustes passam por funções transacionais no
   Postgres, que travam o item da organização e recusam saldo negativo.
 
@@ -242,6 +245,24 @@ Supabase: Auth + Postgres + RLS
 A chave usada no navegador é a pública (`publishable`/`anon`). A proteção está
 nas políticas de RLS e na função transacional; nenhuma chave secreta vai para
 o front-end.
+
+### Capturas
+
+Imagens geradas com uma organização de demonstração:
+
+<p align="center">
+  <img src="plataforma/docs/capturas/painel.png" width="49%" alt="Painel com valor, tendência, reposição e cobertura">
+  <img src="plataforma/docs/capturas/itens.png" width="49%" alt="Catálogo de itens com código, categoria, valor e situação">
+</p>
+<p align="center">
+  <img src="plataforma/docs/capturas/inventario.png" width="49%" alt="Inventário com contagem e diferença">
+  <img src="plataforma/docs/capturas/relatorios.png" width="49%" alt="Relatório por item e categoria">
+</p>
+<p align="center">
+  <img src="plataforma/docs/capturas/mobile-painel.png" width="32%" alt="Painel no celular">
+  <img src="plataforma/docs/capturas/mobile-menu.png" width="32%" alt="Menu lateral no celular">
+  <img src="plataforma/docs/capturas/movimentar.png" width="32%" alt="Tela de movimentação">
+</p>
 
 ### Rodar localmente
 
@@ -263,6 +284,10 @@ Supabase, nesta ordem:
    funções `registrar_movimento` e `registrar_inventario` atualizadas.
 
 Em um banco que já tem o `001` aplicado, rode apenas o `002`.
+
+> A recuperação de senha usa o e-mail do Supabase Auth. A URL
+> `https://solilang-plataforma.vercel.app/redefinir` precisa estar em
+> **Authentication → URL Configuration → Redirect URLs**.
 
 ### Publicação
 

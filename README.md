@@ -210,7 +210,10 @@ dados separadamente.
 
 - Login por e-mail e senha. Uma conta pode ter **várias organizações**.
 - Cada organização tem itens, movimentos, histórico e relatórios isolados.
-- Quem cria a organização é o responsável por ela.
+- Quem cria a organização vira **admin** e pode adicionar outras contas por
+  e-mail, com três papéis: **admin** (tudo), **operador** (movimenta e faz
+  inventário) e **leitor** (só consulta e relatórios).
+- A pessoa precisa ter uma conta criada antes de ser adicionada à equipe.
 - Itens com código/SKU, categoria, unidade, localização, descrição, estoque
   mínimo e valor unitário; busca, edição, ficha com histórico, exportação e
   **importação CSV** para cadastro em lote.
@@ -278,9 +281,11 @@ Supabase, nesta ordem:
 1. `001_schema.sql` — tabelas, perfis, organizações, RLS e a movimentação
    transacional;
 2. `002_melhorias.sql` — metadados de itens, ajustes, valores, inventário e as
-   funções `registrar_movimento` e `registrar_inventario` atualizadas.
+   funções `registrar_movimento` e `registrar_inventario` atualizadas;
+3. `003_membros.sql` — membros, papéis, convite por e-mail, políticas de RLS e
+   as funções de equipe.
 
-Em um banco que já tem o `001` aplicado, rode apenas o `002`.
+Em um banco que já tem o `001` e o `002`, rode apenas o `003`.
 
 > A recuperação de senha usa o e-mail do Supabase Auth. A URL
 > `https://solilang-plataforma.vercel.app/redefinir` precisa estar em

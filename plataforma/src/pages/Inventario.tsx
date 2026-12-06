@@ -130,6 +130,20 @@ export function Inventario() {
   }
 
   if (!organizacao) return null;
+
+  if (organizacao.papel !== "admin" && organizacao.papel !== "operador") {
+    return (
+      <>
+        <Cabecalho titulo="Inventário" />
+        <Vazio
+          titulo="Acesso restrito"
+          texto="Seu papel é de leitura. Peça a um administrador para permitir o inventário."
+         
+        />
+      </>
+    );
+  }
+
   if (carregando) return <Carregando texto="Carregando itens…" />;
 
   return (

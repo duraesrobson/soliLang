@@ -228,6 +228,9 @@ export function Relatorios() {
 
   if (!organizacao) return null;
 
+  const podeMovimentar =
+    organizacao.papel === "admin" || organizacao.papel === "operador";
+
   return (
     <>
       <Cabecalho titulo="Relatórios">
@@ -325,9 +328,11 @@ export function Relatorios() {
           titulo="Nada para relatar ainda"
           texto="Registre uma doação para começar o histórico do estoque."
         >
-          <Link className="botao botao-principal" to="/movimentar?tipo=doacao">
-            Registrar doação
-          </Link>
+          {podeMovimentar && (
+            <Link className="botao botao-principal" to="/movimentar?tipo=doacao">
+              Registrar doação
+            </Link>
+          )}
         </Vazio>
       ) : carregando ? (
         <Carregando texto="Calculando o período…" />

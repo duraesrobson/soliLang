@@ -457,6 +457,20 @@ export function Itens() {
   }
 
   if (!organizacao) return null;
+
+  if (organizacao.papel !== "admin") {
+    return (
+      <>
+        <Cabecalho titulo="Itens" />
+        <Vazio
+          titulo="Acesso restrito"
+          texto="Somente administradores podem cadastrar e editar itens."
+         
+        />
+      </>
+    );
+  }
+
   if (carregando) return <Carregando texto="Carregando itens…" />;
 
   return (

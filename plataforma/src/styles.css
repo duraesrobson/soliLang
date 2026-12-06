@@ -2410,3 +2410,73 @@ tfoot th {
   opacity: 0.5;
   cursor: wait;
 }
+
+/* ---------- equipe e papéis ---------- */
+
+.org-papel {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.org-papel.admin {
+  background: var(--lima-fosco);
+  color: var(--lima);
+}
+
+.org-papel.operador {
+  background: rgba(111, 191, 164, 0.12);
+  color: var(--azul);
+}
+
+.org-papel.leitor {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--texto-fraco);
+}
+
+.equipe-form {
+  grid-template-columns: minmax(200px, 1fr) 170px auto;
+}
+
+.select-papel {
+  padding: 6px 26px 6px 9px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 7px;
+  background: #0c0c0c;
+  color: var(--texto-medio);
+  font-size: 11.5px;
+}
+
+.select-papel:disabled {
+  opacity: 0.5;
+}
+
+.voce {
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--lima-fosco);
+  color: var(--lima);
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 1180px) {
+  .equipe-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .equipe-form .campo-busca {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .equipe-form {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,7 +4,7 @@ import { useOrg } from "../org";
 import { supabase } from "../supabase";
 import { Cabecalho } from "../components/Cabecalho";
 import { Icone } from "../components/Icone";
-import { Aviso } from "../components/Ui";
+import { Aviso, Vazio } from "../components/Ui";
 import { formatarData, formatarMoeda } from "../lib/format";
 
 export function Organizacao() {
@@ -56,6 +56,19 @@ export function Organizacao() {
   }, [orgId]);
 
   if (!organizacao) return null;
+
+  if (organizacao.papel !== "admin") {
+    return (
+      <>
+        <Cabecalho titulo="Organização" />
+        <Vazio
+          titulo="Acesso restrito"
+          texto="Somente administradores podem alterar os dados da organização."
+         
+        />
+      </>
+    );
+  }
 
   const alterado = nome.trim() !== organizacao.nome;
 

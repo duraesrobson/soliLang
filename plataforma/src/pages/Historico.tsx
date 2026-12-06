@@ -192,6 +192,9 @@ export function Historico() {
 
   if (!organizacao) return null;
 
+  const podeMovimentar =
+    organizacao.papel === "admin" || organizacao.papel === "operador";
+
   return (
     <>
       <Cabecalho titulo="Histórico">
@@ -203,9 +206,11 @@ export function Historico() {
         >
           {exportando ? "Exportando…" : "Exportar CSV"}
         </button>
-        <Link className="botao botao-principal" to="/movimentar">
-          Nova movimentação
-        </Link>
+        {podeMovimentar && (
+          <Link className="botao botao-principal" to="/movimentar">
+            Nova movimentação
+          </Link>
+        )}
       </Cabecalho>
 
       <form className="cartao filtros filtros-historico" onSubmit={filtrar}>
@@ -304,9 +309,11 @@ export function Historico() {
             titulo="Nenhuma movimentação encontrada"
             texto="Ajuste os filtros ou registre uma nova movimentação."
           >
-            <Link className="botao botao-principal" to="/movimentar">
-              Registrar movimentação
-            </Link>
+            {podeMovimentar && (
+              <Link className="botao botao-principal" to="/movimentar">
+                Registrar movimentação
+              </Link>
+            )}
           </Vazio>
         ) : (
           <>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import type { Papel } from "../types";
 import { useAuth } from "../auth";
 import { useOrg } from "../org";
 import { Icone } from "./Icone";
@@ -7,16 +8,21 @@ import { Icone } from "./Icone";
 interface ItemNav {
   para: string;
   rotulo: string;
+  papeis: Papel[];
 }
 
+const TODOS: Papel[] = ["admin", "operador", "leitor"];
+const OPERACAO: Papel[] = ["admin", "operador"];
+
 const NAVEGACAO: ItemNav[] = [
-  { para: "/painel", rotulo: "Painel" },
-  { para: "/movimentar", rotulo: "Movimentar" },
-  { para: "/inventario", rotulo: "Inventário" },
-  { para: "/historico", rotulo: "Histórico" },
-  { para: "/relatorios", rotulo: "Relatórios" },
-  { para: "/itens", rotulo: "Itens" },
-  { para: "/organizacao", rotulo: "Organização" },
+  { para: "/painel", rotulo: "Painel", papeis: TODOS },
+  { para: "/movimentar", rotulo: "Movimentar", papeis: OPERACAO },
+  { para: "/inventario", rotulo: "Inventário", papeis: OPERACAO },
+  { para: "/historico", rotulo: "Histórico", papeis: TODOS },
+  { para: "/relatorios", rotulo: "Relatórios", papeis: TODOS },
+  { para: "/itens", rotulo: "Itens", papeis: ["admin"] },
+  { para: "/equipe", rotulo: "Equipe", papeis: ["admin"] },
+  { para: "/organizacao", rotulo: "Organização", papeis: ["admin"] },
 ];
 
 const TITULOS: Record<string, string> = {
@@ -26,6 +32,7 @@ const TITULOS: Record<string, string> = {
   "/historico": "Histórico",
   "/relatorios": "Relatórios",
   "/itens": "Itens",
+  "/equipe": "Equipe",
   "/organizacao": "Organização",
 };
 
@@ -49,6 +56,10 @@ export function Layout() {
       document.body.style.overflow = anterior;
     };
   }, [menuAberto]);
+
+  const itensMenu = NAVEGACAO.filter(
+    (item) => !organizacao || item.papeis.includes(organizacao.papel)
+  );
 
   async function aoSair() {
     await sair();
@@ -106,6 +117,11 @@ export function Layout() {
               </option>
             ))}
           </select>
+          {organizacao && (
+            <span className={`org-papel ${organizacao.papel}`}>
+              {rotuloPapel(organizacao.papel)}
+            </span>
+          )}
           <button
             className="org-nova"
             type="button"
@@ -116,7 +132,7 @@ export function Layout() {
         </div>
 
         <nav className="navegacao" aria-label="Principal">
-          {NAVEGACAO.map((item) => (
+          {itensMenu.map((item) => (
             <NavLink
               key={item.para}
               to={item.para}
@@ -168,4 +184,13 @@ export function Layout() {
       </main>
     </div>
   );
+}
+
+function rotuloPapel(papel: Papel) {
+  const rotulos: Record<Papel, string> = {
+    admin: "Administrador",
+    operador: "Operador",
+    leitor: "Leitor",
+  };
+  return rotulos[papel];
 }

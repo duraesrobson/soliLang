@@ -5,7 +5,7 @@ import { useOrg } from "../org";
 import type { Item, Movimento, TipoMovimento } from "../types";
 import { Cabecalho } from "../components/Cabecalho";
 import { Icone } from "../components/Icone";
-import { Aviso, Carregando, MarcadorMovimento } from "../components/Ui";
+import { Aviso, Carregando, MarcadorMovimento, Vazio } from "../components/Ui";
 import {
   formatarDataHora,
   formatarMoeda,
@@ -91,6 +91,19 @@ export function Movimentar() {
   }, [parametros]);
 
   if (!organizacao) return null;
+
+  if (organizacao.papel !== "admin" && organizacao.papel !== "operador") {
+    return (
+      <>
+        <Cabecalho titulo="Movimentar estoque" />
+        <Vazio
+          titulo="Acesso restrito"
+          texto="Seu papel é de leitura. Peça a um administrador para permitir movimentações."
+         
+        />
+      </>
+    );
+  }
 
   const nomeNormalizado = item.trim().toUpperCase();
   const selecionado = itens.find((registro) => registro.nome === nomeNormalizado);

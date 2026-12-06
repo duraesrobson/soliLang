@@ -88,6 +88,10 @@ export function Painel() {
   }, [carregar]);
 
   if (!organizacao) return null;
+
+  const podeMovimentar =
+    organizacao.papel === "admin" || organizacao.papel === "operador";
+
   if (carregando) return <Carregando texto="Carregando o estoque…" />;
 
   const totalUnidades = itens.reduce((total, item) => total + item.saldo, 0);
@@ -155,9 +159,11 @@ export function Painel() {
         <button className="botao botao-fantasma" type="button" onClick={() => void carregar()}>
           Atualizar
         </button>
-        <Link className="botao botao-principal" to="/movimentar">
-          Nova movimentação
-        </Link>
+        {podeMovimentar && (
+          <Link className="botao botao-principal" to="/movimentar">
+            Nova movimentação
+          </Link>
+        )}
       </Cabecalho>
 
       {erro && (
@@ -270,12 +276,14 @@ export function Painel() {
                   <span className="repor">
                     +{formatarNumero(sugestao)} {item.unidade}
                   </span>
-                  <Link
-                    className="link"
-                    to={`/movimentar?tipo=doacao&item=${encodeURIComponent(item.nome)}`}
-                  >
-                    Registrar entrada
-                  </Link>
+                  {podeMovimentar && (
+                    <Link
+                      className="link"
+                      to={`/movimentar?tipo=doacao&item=${encodeURIComponent(item.nome)}`}
+                    >
+                      Registrar entrada
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -355,9 +363,11 @@ export function Painel() {
               titulo="Nenhum item ainda"
               texto="Registre a primeira doação para começar o controle do estoque."
             >
-              <Link className="botao botao-principal" to="/movimentar?tipo=doacao">
-                Registrar doação
-              </Link>
+              {podeMovimentar && (
+                <Link className="botao botao-principal" to="/movimentar?tipo=doacao">
+                  Registrar doação
+                </Link>
+              )}
             </Vazio>
           ) : (
             <div className="tabela-rolagem">

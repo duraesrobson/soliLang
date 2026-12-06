@@ -13,6 +13,7 @@ import { Historico } from "./pages/Historico";
 import { Inventario } from "./pages/Inventario";
 import { Relatorios } from "./pages/Relatorios";
 import { Itens } from "./pages/Itens";
+import { Equipe } from "./pages/Equipe";
 import { Organizacao } from "./pages/Organizacao";
 
 function Protegida() {
@@ -87,6 +88,7 @@ export function App() {
                   <Route path="/historico" element={<Historico />} />
                   <Route path="/relatorios" element={<Relatorios />} />
                   <Route path="/itens" element={<Itens />} />
+              <Route path="/equipe" element={<Equipe />} />
                   <Route path="/organizacao" element={<Organizacao />} />
                 </Route>
               </Route>

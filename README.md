@@ -285,6 +285,10 @@ Em um banco que já tem o `001` aplicado, rode apenas o `002`.
 > A recuperação de senha usa o e-mail do Supabase Auth. A URL
 > `https://solilang-plataforma.vercel.app/redefinir` precisa estar em
 > **Authentication → URL Configuration → Redirect URLs**.
+>
+> O assunto e o corpo do e-mail só podem ser personalizados com **SMTP
+> próprio**; o remetente padrão do Supabase é fixo. O template da soliLang
+> está em `plataforma/supabase/email-templates/`.
 
 ### Publicação
 

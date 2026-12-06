@@ -5,10 +5,21 @@ export interface Perfil {
   criado_em: string;
 }
 
+export type Papel = "admin" | "operador" | "leitor";
+
 export interface Organizacao {
   id: string;
   nome: string;
-  dono_id: string;
+  dono_id: string | null;
+  criado_em: string;
+  papel: Papel;
+}
+
+export interface Membro {
+  usuario_id: string;
+  nome: string;
+  email: string;
+  papel: Papel;
   criado_em: string;
 }
 

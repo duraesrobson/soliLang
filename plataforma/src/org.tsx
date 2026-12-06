@@ -51,10 +51,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     }
 
     setCarregando(true);
-    const { data, error } = await supabase
-      .from("organizacoes")
-      .select("*")
-      .order("criado_em");
+    const { data, error } = await supabase.rpc("minhas_organizacoes");
 
     if (error) {
       setErro(error.message);
@@ -103,11 +100,9 @@ export function OrgProvider({ children }: { children: ReactNode }) {
       const limpo = nome.trim();
       if (limpo.length < 2) throw new Error("Informe o nome da organização.");
 
-      const { data, error } = await supabase
-        .from("organizacoes")
-        .insert({ nome: limpo, dono_id: sessao.user.id })
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc("criar_organizacao", {
+        p_nome: limpo,
+      });
 
       if (error) {
         throw new Error(
@@ -118,10 +113,11 @@ export function OrgProvider({ children }: { children: ReactNode }) {
       }
 
       const nova = data as Organizacao;
-      await carregar();
-      setSelecionadaId(nova.id);
-      localStorage.setItem(CHAVE, nova.id);
-      return nova;
+      const lista = await carregar();
+      const criada = lista.find((item) => item.id === nova.id) ?? nova;
+      setSelecionadaId(criada.id);
+      localStorage.setItem(CHAVE, criada.id);
+      return criada;
     },
     [carregar, sessao]
   );

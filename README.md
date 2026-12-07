@@ -1,12 +1,52 @@
-# soliLang
+<p align="center">
+  <img src="plataforma/public/logo-solilang.png" alt="soliLang" width="460">
+</p>
 
-Linguagem e processador para controle de doações: registrar entradas,
-consultar estoque, distribuir itens e emitir relatórios.
+<p align="center">
+  <strong>Linguagem e processador para controle de doações</strong><br>
+  Registrar entradas, consultar estoque, distribuir itens e emitir relatórios.<br>
+  <sub>Tema Integrador VIII · Projeto de Linguagens · UNIG</sub>
+</p>
 
-Projeto acadêmico do Tema Integrador VIII — Projeto de Linguagens.
+<p align="center">
+  <a href="https://solilang-studio.vercel.app/">Studio</a> ·
+  <a href="https://solilang-plataforma.vercel.app/">Plataforma</a> ·
+  <a href="https://github.com/soliLang/solilang-oficial">GitHub</a> ·
+  <a href="#capturas">Capturas</a>
+</p>
 
-**Laboratório da linguagem:** https://solilang-studio.vercel.app/
-**Plataforma de estoque:** https://solilang-plataforma.vercel.app/
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=0b0e0a" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ECF8E?style=flat-square&logo=supabase&logoColor=0b0e0a" alt="Supabase">
+  <img src="https://img.shields.io/badge/Vercel-deploy-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
+  <img src="https://img.shields.io/badge/Pyodide-WebAssembly-F9D72C?style=flat-square&logo=python&logoColor=0b0e0a" alt="Pyodide">
+</p>
+
+## Tecnologias
+
+| Camada | Tecnologias |
+|---|---|
+| Linguagem | Python 3.10+, lexer, parser recursivo, AST, análise semântica e `unittest` |
+| Banco e autenticação | PostgreSQL 17 (Supabase), PL/pgSQL, RLS e Supabase Auth |
+| Plataforma web | React 19, TypeScript, Vite, React Router e PapaParse |
+| Studio no navegador | HTML, CSS, JavaScript e Pyodide 0.29.5 (Python em WebAssembly) |
+| Testes | 54 testes Python + 7 testes Vitest |
+| Deploy | Vercel Hobby e Supabase Free |
+| Ferramentas | Git, GitHub, Graphviz e OpenCode |
+| Design | Syne, Inter e JetBrains Mono · verde `#2a9f77` e laranja `#fc7a19` |
+
+## Demonstração
+
+<p align="center">
+  <img src="docs/assets/terminal.gif" width="49%" alt="CLI executando um programa soliLang">
+  <img src="docs/assets/repl.gif" width="49%" alt="REPL interativo da soliLang">
+</p>
+
+<p align="center">
+  <sub>CLI e REPL. As telas da plataforma estão em <a href="#capturas">Capturas</a>.</sub>
+</p>
 
 ## Problema
 

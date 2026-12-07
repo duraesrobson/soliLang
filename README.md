@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <strong>Integrantes:</strong> Matheus Britto · Mikaella Teixeira · Robson Durães<br>
+  <strong>Orientadora:</strong> Prof.ª Denise Moraes<br>
+  <sub>Ciência da Computação · 8º período</sub>
+</p>
+
+<p align="center">
   <a href="https://solilang-studio.vercel.app/">Studio</a> ·
   <a href="https://solilang-plataforma.vercel.app/">Plataforma</a> ·
   <a href="https://github.com/soliLang/solilang-oficial">GitHub</a> ·
